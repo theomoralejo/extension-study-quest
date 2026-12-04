@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Study Quest Extension",
-  "version": "1.9.0",
-  "description": "Respostas rápidas, painel de notas, WhatsApp, copiar campo e histórico de campo no Zoho CRM da Study Quest. Login da Master Table.",
+  "version": "1.10.0",
+  "description": "Respostas rápidas, painel de notas, WhatsApp, copiar campo e histórico de campo no Zoho CRM e Portal do Cliente da Study Quest. Login da Master Table.",
   "browser_specific_settings": {
     "gecko": {
       "id": "study-quest-extension@studyquestuk.com",
@@ -35,6 +35,14 @@
     "https://*.zoho.jp/*",
     "https://*.zohocloud.ca/*",
     "https://*.zoho.sa/*",
+    "https://*.zcrmportals.com/*",
+    "https://*.zcrmportals.eu/*",
+    "https://*.zcrmportals.uk/*",
+    "https://*.zcrmportals.in/*",
+    "https://*.zcrmportals.com.au/*",
+    "https://*.zcrmportals.jp/*",
+    "https://*.zcrmportals.ca/*",
+    "https://*.zcrmportals.sa/*",
     "https://cv.attriostudio.com/*",
     "https://api.master.studyquestuk.com/*"
   ],
@@ -59,7 +67,15 @@
         "https://*.zoho.com.au/*",
         "https://*.zoho.jp/*",
         "https://*.zohocloud.ca/*",
-        "https://*.zoho.sa/*"
+        "https://*.zoho.sa/*",
+        "https://*.zcrmportals.com/*",
+        "https://*.zcrmportals.eu/*",
+        "https://*.zcrmportals.uk/*",
+        "https://*.zcrmportals.in/*",
+        "https://*.zcrmportals.com.au/*",
+        "https://*.zcrmportals.jp/*",
+        "https://*.zcrmportals.ca/*",
+        "https://*.zcrmportals.sa/*"
       ]
     }
   ],
@@ -73,7 +89,15 @@
         "https://*.zoho.com.au/crm/*",
         "https://*.zoho.jp/crm/*",
         "https://*.zohocloud.ca/crm/*",
-        "https://*.zoho.sa/crm/*"
+        "https://*.zoho.sa/crm/*",
+        "https://*.zcrmportals.com/portal/*/crm/*",
+        "https://*.zcrmportals.eu/portal/*/crm/*",
+        "https://*.zcrmportals.uk/portal/*/crm/*",
+        "https://*.zcrmportals.in/portal/*/crm/*",
+        "https://*.zcrmportals.com.au/portal/*/crm/*",
+        "https://*.zcrmportals.jp/portal/*/crm/*",
+        "https://*.zcrmportals.ca/portal/*/crm/*",
+        "https://*.zcrmportals.sa/portal/*/crm/*"
       ],
       "js": [
         "browser-api.js",

@@ -1,8 +1,9 @@
 # Study Quest Extension
 
-Extensão de navegador que adiciona ao Zoho CRM: respostas rápidas nas notas, botão de
+Extensão de navegador que adiciona ao **Zoho CRM** e ao **Zoho Client Portal** (`*.zcrmportals.*`):
+respostas rápidas nas notas (com `#Campo`), painel de notas com cabeçalho do Deal, botão de
 WhatsApp nos telefones, botão de copiar nos campos de valor e **histórico de alteração
-de cada campo** (ícone de relógio ao lado do nome do campo, em Deal e Lead).
+de cada campo** (ícone de relógio ao lado do nome do campo, no Zoho CRM).
 
 **Status:** roda em Chrome, Edge, Firefox e Safari (macOS).
 As respostas ficam numa API própria (`cv.attriostudio.com/api`), não no storage do navegador.
@@ -115,9 +116,15 @@ npm test
   lembrada após recarregar, painel de notas que continua aberto com o rascunho,
   botão Copiar (título + texto) e seletor de campos do popup; painel do Zoho
   sem sessão mostra o convite a entrar e carrega a lista sozinho quando a sessão chega.
+- `test-portal.mjs` — suporte ao Zoho Client Portal (`*.zcrmportals.*`, versão 1.10.0):
+  detecção do portal, cookie `crmcsr` → `X-ZCSRF-TOKEN`, `field-history` desativado sem erro,
+  painel de notas sem `$is_shared_to_client`, cabeçalho do Deal com fallback sem `?fields=`,
+  `#Campo` com fallback via chaves do registro e DOM (`data-zcqa` / `cx-prop-value`),
+  botões no DOM do portal e reconhecimento do portal no popup.
 - `e2e-extensao.mjs` — a extensão instalada de verdade num Chromium, com o
-  `crm.zoho.com`, a Master Table e a API simuladas por rota: login pelo popup →
-  aba do Deal → texto preenchido, sem `chrome.*` falso. Pega o que só quebra instalado.
+  `crm.zoho.com`, o Client Portal (`studyquestuk.zcrmportals.com`), a Master Table e a API
+  simuladas por rota: login pelo popup → aba do Deal → texto preenchido, sem `chrome.*` falso.
+  Pega o que só quebra instalado.
 - `test-varredura.mjs` — a varredura incremental pega campo, telefone e editor
   que chegam depois, não faz nada em aba de fundo e não regrava o storage; texto
   colado num editor (`contenteditable`) não recebe ícone nenhum.

@@ -113,6 +113,40 @@ await deal.goto("https://crm.zoho.com/crm/org123/tab/Potentials/list");
 const semRegistro = await ext.evaluate((id) => chrome.tabs.sendMessage(id, { action: "fillText", texts: ["#Deal_Name"] }), tabId);
 ok(semRegistro && semRegistro.status === "sem-registro", "fora de um Deal, a aba diz que nao ha registro", JSON.stringify(semRegistro));
 
+// 3b. Client Portal (*.zcrmportals.com): injecao real pelo manifest + popup <-> content script + painel de notas
+const PORTAL_DEAL = "https://studyquestuk.zcrmportals.com/portal/studyquestuk/crm/tab/Potentials/6946750000057928185";
+await context.route("https://studyquestuk.zcrmportals.com/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/settings/modules")) return route.fulfill({ status: 403, json: { code: "NO_PERMISSION" } });
+    if (url.pathname.endsWith("/settings/fields")) return route.fulfill({ status: 403, json: { code: "NO_PERMISSION" } });
+    if (url.pathname.endsWith("/Deals/6946750000057928185")) {
+        return route.fulfill({ json: { data: [{ id: "6946750000057928185", Deal_Name: "Haylander Mendes Rodrigues", Stage: "Closed Lost", Speaking: "6", Number_of_applications: "2" }] } });
+    }
+    if (url.pathname.endsWith("/Notes")) return route.fulfill({ json: { data: [], info: { more_records: false } } });
+    if (url.pathname.includes("/crm/v")) return route.fulfill({ status: 204, body: "" });
+    return route.fulfill({
+        contentType: "text/html",
+        body: '<!doctype html><html><body><div class="dv_info_value_field" data-zcqa="value_Deal Name">Haylander Mendes Rodrigues</div><lyte-note-editor><div contenteditable="true"></div><div class="lyteNoteFooterActions"></div></lyte-note-editor></body></html>'
+    });
+});
+const portal = await context.newPage();
+await portal.goto(PORTAL_DEAL);
+await portal.waitForSelector(".sqn-tab", { timeout: 5000 }).catch(() => {});
+await portal.waitForSelector(".quick-replies-btn", { timeout: 5000 }).catch(() => {});
+ok(await portal.locator(".sqn-tab").count() === 1, "Client Portal: manifest injeta extensao e mostra aba Notas");
+ok(await portal.locator(".quick-replies-btn").count() === 1, "Client Portal: botao de Quick Replies entra no editor de notas");
+const portalTabId = await ext.evaluate(async () => (await chrome.tabs.query({ url: "https://studyquestuk.zcrmportals.com/*" }))[0].id);
+const portalRes = await ext.evaluate((id) => chrome.tabs.sendMessage(id, { action: "fillText", texts: ["Oi #Deal_Name (#Stage)"] }), portalTabId);
+ok(portalRes && portalRes.status === "ok" && portalRes.texts[0] === "Oi Haylander Mendes Rodrigues (Closed Lost)",
+    "Client Portal: mensagem real popup -> content script preenche #campos", JSON.stringify(portalRes));
+await portal.bringToFront();
+await ext.reload();
+await ext.waitForSelector(".reply-item");
+await ext.waitForFunction(() => (document.querySelector(".reply-text") || {}).textContent?.includes("Haylander"), null, { timeout: 5000 }).catch(() => {});
+ok((await ext.textContent(".reply-text")).includes("Haylander"), "Client Portal: popup mostra preview preenchido com o Deal do portal", await ext.textContent(".reply-text"));
+ok(await ext.isHidden("#fieldHistory"), "Client Portal: popup nao mostra erro de historico de campo");
+await portal.close();
+
 // 4. extensao atualizada com o Deal aberto: o script antigo fica orfao e cada chamada
 // a API lanca "Extension context invalidated" (o que o Mauro viu na tela de Erros).
 await deal.goto(DEAL);

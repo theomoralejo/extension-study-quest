@@ -36,6 +36,10 @@
 
     var EMOJIS = "😀 😊 🙂 😉 😍 🤔 😅 😢 🙏 👍 👏 👋 💪 🎉 ✅ ❌ ⚠️ 📌 📎 📅 📞 📧 📄 ✈️ 🎓 💰 🏠 ⭐ ❤️ 🔥".split(" ");
 
+    function isPortal() {
+        return !!(globalThis.SQZoho && globalThis.SQZoho.isPortal && globalThis.SQZoho.isPortal());
+    }
+
     function el(tag, cls, text) {
         var n = document.createElement(tag);
         if (cls) n.className = cls;
@@ -351,6 +355,8 @@
         share.appendChild(shareBox);
         share.appendChild(el("span", null, "Compartilhar com o cliente"));
         share.title = "Share to customer: a nota fica visível para o cliente no portal do Zoho";
+        // Dentro do proprio Client Portal, toda nota ja e do portal: a opcao nao se aplica.
+        if (isPortal()) share.hidden = true;
         left.appendChild(share);
         row.appendChild(left);
         sendBtn = el("button", "sqn-send", "Adicionar nota");
@@ -691,7 +697,7 @@
             var meta = el("div", "sqn-meta");
             meta.appendChild(el("span", "sqn-author", noteAuthor(n)));
             // fica no cabecalho do cartao: confirmar exclusao ou editar nao some com o selo
-            if (n.$is_shared_to_client) meta.appendChild(el("span", "sqn-badge", "Visível no portal do cliente"));
+            if (!isPortal() && n.$is_shared_to_client) meta.appendChild(el("span", "sqn-badge", "Visível no portal do cliente"));
             meta.appendChild(el("time", "sqn-date", fmtDate(n.Created_Time)));
             item.appendChild(meta);
             if (n.Note_Title) item.appendChild(el("div", "sqn-note-title", n.Note_Title));
@@ -715,7 +721,11 @@
 
     async function fetchNotes(rec) {
         var all;
-        try { all = await fetchPages(rec, FIELDS_FULL); } catch (e) { all = await fetchPages(rec, FIELDS); }
+        if (isPortal()) {
+            all = await fetchPages(rec, FIELDS);
+        } else {
+            try { all = await fetchPages(rec, FIELDS_FULL); } catch (e) { all = await fetchPages(rec, FIELDS); }
+        }
         // A API devolve da mais antiga para a mais nova; o painel mostra a mais nova no topo.
         all.sort(function (a, b) { return new Date(b.Created_Time) - new Date(a.Created_Time); });
         return all;
@@ -772,9 +782,9 @@
             current.module = await resolveModule(current.tab);
             var title = titleInput.value.trim();
             if (editing) {
-                await globalThis.SQZoho.put("/Notes/" + editing.id, {
-                    data: [{ Note_Title: title, Note_Content: content, $is_shared_to_client: shareBox.checked }]
-                });
+                var upd = { Note_Title: title, Note_Content: content };
+                if (!isPortal()) upd.$is_shared_to_client = shareBox.checked;
+                await globalThis.SQZoho.put("/Notes/" + editing.id, { data: [upd] });
                 delete drafts.__beforeEdit; // a edicao foi salva: volta para o campo vazio
                 stopEditing();
                 showStatus("Alteração salva no Zoho.");
@@ -784,7 +794,7 @@
                     Parent_Id: { module: { api_name: current.module }, id: current.id }
                 };
                 if (title) note.Note_Title = title;
-                if (shareBox.checked) note.$is_shared_to_client = true;
+                if (!isPortal() && shareBox.checked) note.$is_shared_to_client = true;
                 await globalThis.SQZoho.post("/" + current.module + "/" + current.id + "/Notes", { data: [note] });
                 setEditor("");
                 setTitle("");

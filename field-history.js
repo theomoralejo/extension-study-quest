@@ -417,12 +417,24 @@
     }, true);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePopover(); });
 
+    function isPortal() {
+        return !!(globalThis.SQZoho && globalThis.SQZoho.isPortal && globalThis.SQZoho.isPortal());
+    }
+
     // ---------- Troca de registro ----------
     var lastUrl = "";
     async function onUrl() {
         if (location.href === lastUrl) return;
         lastUrl = location.href;
         closePopover();
+        // Zoho Client Portal nao tem aba Timeline nem expoe /__timeline para portal users.
+        if (isPortal()) {
+            current = null;
+            labels = new Map(); labelToApi = new Map(); record = null; apiHistory = null; apiPromise = null;
+            Object.assign(status, { page: null, labels: 0, icons: 0, apiError: null, scraped: 0, unsupported: "portal" });
+            return;
+        }
+        status.unsupported = null;
         var rec = globalThis.SQZoho.recordFromUrl();
         if (rec && current && rec.id === current.id) return;
         var next = rec ? { tab: rec.tab, module: rec.tab, label: rec.tab, id: rec.id } : null;
@@ -452,6 +464,7 @@
         /** Chamado pelo observer unico do content.js com o que entrou no DOM (sem raizes = pagina inteira). */
         tick: function (roots) {
             onUrl();
+            if (isPortal()) return;
             addIcons(roots);
             scrapeTimeline(roots);
         },

@@ -114,7 +114,10 @@
             impEl.textContent = "";
         }
         try {
-            var body = await globalThis.SQZoho.get("/Deals/" + r.id + "?fields=" + FIELDS);
+            var portal = !!(globalThis.SQZoho && globalThis.SQZoho.isPortal && globalThis.SQZoho.isPortal());
+            // No Client Portal, perfis podem nao ter permissao em todos os 15 campos;
+            // GET /Deals/{id} sem `fields=` traz em 1 chamada todos os campos liberados ao usuario.
+            var body = await globalThis.SQZoho.get("/Deals/" + r.id + (portal ? "" : "?fields=" + FIELDS));
             var d = body && body.data && body.data[0];
             if (!d) throw new Error("deal não encontrado");
             var count = await countDeals(d);
@@ -136,6 +139,11 @@
 
     /** Qnt. Deals: COQL pelo contato; recusada ou sem contato, cai para o campo "No. of apps". */
     async function countDeals(d) {
+        var portal = !!(globalThis.SQZoho && globalThis.SQZoho.isPortal && globalThis.SQZoho.isPortal());
+        if (portal && !empty(d.Number_of_applications)) {
+            var fp = Number(d.Number_of_applications);
+            if (isFinite(fp)) return fp;
+        }
         var cid = d.Contact_Name && d.Contact_Name.id;
         if (cid && /^\d+$/.test(String(cid))) {
             try {
@@ -214,7 +222,9 @@
     function renderImportant() {
         impEl.textContent = "";
         var text = deal.Important_Notes1 || "";
+        var canEdit = deal.$editable !== false;
         if (!text.trim() && !editingImp) {
+            if (!canEdit) return;
             var add = button("sqn-imp-add", "+ Add important note", null);
             add.addEventListener("click", startEdit);
             impEl.appendChild(add);
@@ -230,11 +240,13 @@
         bar.appendChild(title);
         bar.appendChild(el("span", "sqn-spacer"));
         if (!editingImp) {
-            var edit = button("sqn-imp-act sqn-imp-edit", null, "Edit important notes");
-            edit.appendChild(icon("pencil"));
-            edit.appendChild(el("span", null, "Edit"));
-            edit.addEventListener("click", function (e) { e.stopPropagation(); startEdit(); });
-            bar.appendChild(edit);
+            if (canEdit) {
+                var edit = button("sqn-imp-act sqn-imp-edit", null, "Edit important notes");
+                edit.appendChild(icon("pencil"));
+                edit.appendChild(el("span", null, "Edit"));
+                edit.addEventListener("click", function (e) { e.stopPropagation(); startEdit(); });
+                bar.appendChild(edit);
+            }
             var hide = button("sqn-imp-act sqn-imp-hide", open ? "▼ hide" : "▶ show", null);
             hide.setAttribute("aria-expanded", open ? "true" : "false");
             hide.setAttribute("aria-label", (open ? "Hide" : "Show") + " important notes");
