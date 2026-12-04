@@ -408,6 +408,11 @@
 
     var TOKEN_RE = /#[A-Za-z][A-Za-z0-9_]*/;
 
+    /** Reconhece tanto o Zoho CRM (*.zoho.*, *.zohocloud.ca) quanto o Client Portal (*.zcrmportals.*). */
+    function isZohoTabUrl(url) {
+        return !!(url && /^https:\/\/[^/]*(?:zoho|zcrmportals\.)/i.test(url));
+    }
+
     /**
      * Pede a aba ativa do Zoho os textos com os #campos trocados pelo registro aberto.
      * Resolve { status, texts, error }; 'sem-resposta' = aba aberta antes de a
@@ -415,7 +420,7 @@
      */
     function fillFromTab(texts) {
         return SQ.activeTab().then(function (tab) {
-            if (!tab || !tab.url || !/^https:\/\/[^/]*zoho/.test(tab.url)) return { status: 'sem-registro', texts: texts };
+            if (!tab || !isZohoTabUrl(tab.url)) return { status: 'sem-registro', texts: texts };
             return SQ.sendMessageToTab(tab.id, { action: 'fillText', texts: texts }).then(function (res) {
                 return res && res.texts ? res : { status: 'sem-resposta', texts: texts };
             });
@@ -526,7 +531,7 @@
     function getFields() {
         if (fieldsPromise) return fieldsPromise;
         fieldsPromise = SQ.activeTab().then(function (tab) {
-            if (!tab || !tab.url || tab.url.indexOf('zoho') === -1) return null;
+            if (!tab || !isZohoTabUrl(tab.url)) return null;
             return SQ.sendMessageToTab(tab.id, { action: 'recordFields' });
         }).then(function (res) {
             if (res && res.fields) {
@@ -860,7 +865,7 @@
 
         var isZohoCrm = false;
         SQ.activeTab().then(function (tab) {
-            if (!tab || !tab.url || tab.url.indexOf('zoho') === -1) return null;
+            if (!tab || !isZohoTabUrl(tab.url)) return null;
             isZohoCrm = /\/crm\//.test(tab.url);
             return SQ.sendMessageToTab(tab.id, { action: 'fieldHistoryStatus' });
         }).then(function (s) {
@@ -875,7 +880,7 @@
                 box.classList.remove('is-hidden');
                 return;
             }
-            if (!s || !s.page) return;
+            if (!s || s.unsupported || !s.page) return;
             var texto;
             if (s.apiError) {
                 texto = 'Registro ' + s.page + '. O Zoho recusou a leitura direta ('

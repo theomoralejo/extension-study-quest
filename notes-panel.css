@@ -96,6 +96,7 @@
 .sqn-input blockquote { margin: 0 0 0 1.5em; }
 
 .sqn-share { display: inline-flex; align-items: center; gap: 0.375em; font-size: 0.875em; color: #3a4350; cursor: pointer; white-space: nowrap; }
+.sqn-share[hidden] { display: none; }
 .sqn-share input { width: 1.05em; height: 1.05em; margin: 0; accent-color: #0067A6; cursor: pointer; }
 .sqn-editbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; font-size: 0.875em; color: #004773; background: #f0f6fb; border-radius: 0.5em; padding: 0.375em 0.625em; }
 .sqn-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25em 0.75em; margin: 0 0.875em 0.5em; padding: 0.5em 0.75em; font-size: 0.8125em; color: #0B4F38; background: #E6F4EE; border-radius: 0.5em; }

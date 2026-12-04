@@ -1,10 +1,12 @@
 /**
  * zoho-api.js — cliente da API do Zoho CRM com a sessao da propria aba.
  *
- * Fonte unica para o historico de campo e o painel de notas: cookie de CSRF,
- * org da URL e a versao da API (descoberta uma vez, de v8 para tras).
+ * Fonte unica para o historico de campo, o painel de notas e os #campos:
+ * cookie de CSRF, org da URL e a versao da API (descoberta uma vez, de v8
+ * para tras). Funciona tanto no Zoho CRM (*.zoho.*) quanto no Client Portal
+ * (*.zcrmportals.*, em /portal/<nome>/crm/...).
  *
- * Expoe `globalThis.SQZoho = { get, post, put, del, recordFromUrl, module }`.
+ * Expoe `globalThis.SQZoho = { get, post, put, del, recordFromUrl, module, isPortal }`.
  */
 (function () {
     'use strict';
@@ -12,9 +14,17 @@
     var VERSIONS = ["v8", "v7", "v6", "v5", "v2.2", "v2"];
     var apiVersion = null;
 
+    /** true quando a aba e um Zoho CRM Client Portal (*.zcrmportals.* ou /portal/<nome>/crm/). */
+    function isPortal() {
+        var host = location.hostname || "";
+        var path = location.pathname || "";
+        return /(?:^|\.)zcrmportals\.[a-z.]+$/i.test(host) || /^\/portal\/[^/]+\/crm(?:\/|$)/.test(path);
+    }
+
     function headers(json) {
         var c = function (n) { return (document.cookie.match(new RegExp("(?:^|;\\s*)" + n + "=([^;]+)")) || [])[1]; };
-        var csrf = c("CSRF_TOKEN") || c("crmcsrfparam");
+        // O Client Portal (e o CRM atual) grava o token CSRF no cookie `crmcsr`.
+        var csrf = c("CSRF_TOKEN") || c("crmcsrfparam") || c("crmcsr");
         var org = (location.pathname.match(/\/crm\/org(\d+)\//) || [])[1];
         var h = { "X-Requested-With": "XMLHttpRequest" };
         if (csrf) h["X-ZCSRF-TOKEN"] = "crmcsrfparam=" + decodeURIComponent(csrf);
@@ -31,7 +41,16 @@
             var v = versions[i];
             var res = await fetch("/crm/" + v + path, { headers: headers(false), credentials: "include" });
             if (res.status === 204) { apiVersion = v; return {}; }
-            if (res.ok) { apiVersion = v; return res.json(); }
+            if (res.ok) {
+                // Redirect para tela de login do portal volta 200 text/html: nao fixar apiVersion nem quebrar no JSON.
+                var ct = (res.headers && res.headers.get && res.headers.get("content-type")) || "";
+                if (ct && ct.indexOf("json") === -1) {
+                    tried.push(v + ": resposta não-JSON");
+                    continue;
+                }
+                apiVersion = v;
+                return res.json();
+            }
             tried.push(v + ": " + res.status);
         }
         throw new Error("Zoho recusou a chamada (" + tried.join(", ") + ")");
@@ -67,11 +86,24 @@
         return m ? { tab: m[1], id: m[2] } : null;
     }
 
+    var FALLBACK_MODULES = {
+        Potentials: { api: "Deals", label: "Deal" },
+        Deals: { api: "Deals", label: "Deal" },
+        Leads: { api: "Leads", label: "Lead" },
+        Contacts: { api: "Contacts", label: "Contact" },
+        Accounts: { api: "Accounts", label: "Account" },
+        Cases: { api: "Cases", label: "Case" },
+        Vendors: { api: "Vendors", label: "Vendor" },
+        Products: { api: "Products", label: "Product" },
+        Quotes: { api: "Quotes", label: "Quote" },
+        Invoices: { api: "Invoices", label: "Invoice" }
+    };
+
     // Nome na URL (Potentials, CustomModule3...) -> { api, label } do modulo.
     var modules = null;
     async function module(tab) {
         if (!modules) {
-            var map = { Potentials: { api: "Deals", label: "Deal" } };
+            var map = Object.assign({}, FALLBACK_MODULES);
             try {
                 var body = await get("/settings/modules");
                 (body.modules || []).forEach(function (m) {
@@ -88,5 +120,5 @@
         return modules[tab] || { api: tab, label: tab };
     }
 
-    globalThis.SQZoho = { get: get, post: post, put: put, del: del, recordFromUrl: recordFromUrl, module: module };
+    globalThis.SQZoho = { get: get, post: post, put: put, del: del, recordFromUrl: recordFromUrl, module: module, isPortal: isPortal };
 })();

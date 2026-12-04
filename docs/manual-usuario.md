@@ -62,3 +62,10 @@ Em um Deal, o painel de **Notas** mostra no topo:
 - Uma grade com Deal owner, Submitted by, Stage (com os dias na etapa), Student rep, Student consultant e Assessment tracker (com os dias). Dias em verde até 6, âmbar de 7 a 14, vermelho acima de 14. Campo vazio aparece como "-".
 - A caixa amarela **Important notes**: **hide**/**show** (ou clique no título) fecha e abre, e o painel lembra a escolha. **Edit** abre o texto para editar; **Save** grava no Deal, **Cancel** desfaz. Sem nota importante, aparece **+ Add important note**.
 - O botão ↻ e a troca de Deal atualizam tudo. Se o Zoho não liberar esses dados, aparece um aviso curto e as notas continuam funcionando.
+
+## Portal do Cliente do Zoho (a partir da 1.10.0)
+A extensão também funciona no **Portal do Cliente** (`*.zcrmportals.*`, como `studyquestuk.zcrmportals.com`):
+- **Respostas rápidas (`#Campo`)** funcionam no editor de notas do portal e no botão **Copiar** / **Inserir campo** do popup (mesmo quando o perfil do portal restringe metadados de campos, a extensão usa os campos disponíveis do registro/tela).
+- **Painel de Notas** e **cabeçalho do Deal** abrem normalmente; a caixa "Compartilhar com o cliente" fica oculta no portal (onde toda nota já pertence ao portal), e botões de edição só aparecem quando o perfil permite editar.
+- **Botão de copiar campo** e **botão de WhatsApp** funcionam nos campos do Deal/Lead do portal.
+- **Histórico de campo (relógio)** fica desativado no portal porque o Zoho não expõe a aba Timeline para usuários do Client Portal.

@@ -1,6 +1,6 @@
-# Justificativa de permissões e dados — Chrome Web Store (1.9.0)
+# Justificativa de permissões e dados — Chrome Web Store (1.10.0)
 
-**Preparada em 22/nov/2026. Nada submetido.** Fonte: `manifest.json` da 1.9.0 e o uso real no código.
+**Preparada em 22/nov/2026. Nada submetido.** Fonte: `manifest.json` da 1.10.0 e o uso real no código.
 Campo do painel: aba **Privacy** (um texto por permissão; o inglês é o que se cola).
 
 ## Propósito único (campo "Single purpose")
@@ -22,6 +22,7 @@ EN: Help Study Quest staff work in the company's Zoho CRM: insert the team's qui
 | Host | Texto para colar (EN) | Onde no código |
 |---|---|---|
 | `https://*.zoho.com/*`, `*.zoho.eu`, `*.zoho.uk`, `*.zoho.in`, `*.zoho.com.au`, `*.zoho.jp`, `*.zohocloud.ca`, `*.zoho.sa` | The content script runs only on Zoho CRM pages (`/crm/*`) of the data centers Zoho offers. It adds the quick-replies button to the note editor, the notes side panel, WhatsApp and copy buttons, and the field history icon. It reads the open record through the user's own Zoho session in that tab; that data stays between the browser and Zoho. | `content.js`, `notes-panel.js`, `field-history.js`, `deal-info.js`, `placeholders.js`, `zoho-api.js` |
+| `https://*.zcrmportals.com/*`, `*.zcrmportals.eu`, `*.zcrmportals.uk`, `*.zcrmportals.in`, `*.zcrmportals.com.au`, `*.zcrmportals.jp`, `*.zcrmportals.ca`, `*.zcrmportals.sa` | The content script also runs on Zoho CRM Client Portal pages (`/portal/*/crm/*`) across Zoho's data centers (e.g. `studyquestuk.zcrmportals.com`). It provides the same quick-replies button, notes panel, WhatsApp and copy buttons, and `#Field` placeholder fill using the portal user's own browser session; no portal data is sent to any third-party server. | `content.js`, `notes-panel.js`, `deal-info.js`, `placeholders.js`, `zoho-api.js`, `popup.js` |
 | `https://cv.attriostudio.com/*` | Study Quest quick-replies server (operated by Attrio Studio): exchanges the Master Table sign-in for an extension session, and lists, creates, edits and deletes the team's quick replies. | `sessao.js`, `popup.js`, `content.js` |
 | `https://api.master.studyquestuk.com/*` | Study Quest Master Table: sign-in with the user's email and password, only from the popup and only when the user clicks "Entrar". | `sessao.js` |
 
